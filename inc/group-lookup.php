@@ -287,12 +287,31 @@ add_action('rest_api_init', function () {
             });
 
             $last_refreshed = get_option(CNCA_GROUP_LOOKUP_LAST_REFRESHED, null);
+            $language = $request->get_param('language');
+            $locale = is_string($language) && preg_match('/^es(?:[-_]|$)/i', $language)
+                ? 'es_MX'
+                : '';
+            if ($locale === '' && ($referer = wp_get_referer())) {
+                $referer_path = (string) parse_url($referer, PHP_URL_PATH);
+                if (preg_match('#^/es(?:/|$)#', $referer_path)) {
+                    $locale = 'es_MX';
+                }
+            }
+
+            $switched_locale = $locale !== '' && switch_to_locale($locale);
+            try {
+                $refreshed_ago = is_numeric($last_refreshed) && (int) $last_refreshed > 0
+                    ? human_time_diff((int) $last_refreshed, time())
+                    : null;
+            } finally {
+                if ($switched_locale) {
+                    restore_previous_locale();
+                }
+            }
 
             return rest_ensure_response([
                 'groups' => array_values($matches),
-                'refreshed_ago' => is_numeric($last_refreshed) && (int) $last_refreshed > 0
-                    ? human_time_diff((int) $last_refreshed, time())
-                    : null,
+                'refreshed_ago' => $refreshed_ago,
             ]);
         },
         'permission_callback' => '__return_true',

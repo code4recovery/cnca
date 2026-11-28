@@ -134,9 +134,11 @@
     resultsContainer.replaceChildren(loadingMessage);
 
     try {
+      const formData = new FormData(form);
+      formData.append("language", document.documentElement.lang);
       const response = await fetch(`${cnca.root}cnca/v1/group-lookup`, {
         method: "POST",
-        body: new FormData(form),
+        body: formData,
         credentials: "omit",
       });
 
