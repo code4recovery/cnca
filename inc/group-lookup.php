@@ -99,6 +99,40 @@ function cnca_group_lookup_searchable_value($value): string
     return is_scalar($value) ? (string) $value : '';
 }
 
+function cnca_group_lookup_simplify_type_format($value)
+{
+    if (is_array($value)) {
+        return array_map('cnca_group_lookup_simplify_type_format', $value);
+    }
+
+    if (!is_string($value)) {
+        return $value;
+    }
+
+    $value_for_matching = ltrim($value);
+    if (stripos($value_for_matching, 'Virtual') === 0) {
+        return 'Virtual';
+    }
+
+    if (stripos($value_for_matching, 'In-Person') === 0) {
+        return 'In-Person';
+    }
+
+    return $value;
+}
+
+function cnca_group_lookup_simplify_groups(array $groups): array
+{
+    foreach ($groups as &$group) {
+        if (is_array($group) && array_key_exists('type_format', $group)) {
+            $group['type_format'] = cnca_group_lookup_simplify_type_format($group['type_format']);
+        }
+    }
+    unset($group);
+
+    return $groups;
+}
+
 function cnca_group_lookup_contains(string $value, string $search): bool
 {
     if (function_exists('mb_stripos')) {
@@ -193,6 +227,7 @@ add_action('rest_api_init', function () {
                     ['status' => 503]
                 );
             }
+            $groups = cnca_group_lookup_simplify_groups($groups);
 
             if ($districts !== []) {
                 $groups = array_filter($groups, function ($group) use ($districts) {
