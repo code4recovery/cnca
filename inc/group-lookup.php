@@ -142,11 +142,11 @@ function cnca_group_lookup_contains(string $value, string $search): bool
     return stripos($value, $search) !== false;
 }
 
-function cnca_group_lookup_matches_district($value, string $district): bool
+function cnca_group_lookup_matches_prefix($value, string $prefix): bool
 {
     if (is_array($value)) {
-        foreach ($value as $district_value) {
-            if (cnca_group_lookup_matches_district($district_value, $district)) {
+        foreach ($value as $value_item) {
+            if (cnca_group_lookup_matches_prefix($value_item, $prefix)) {
                 return true;
             }
         }
@@ -164,10 +164,10 @@ function cnca_group_lookup_matches_district($value, string $district): bool
     }
 
     if (function_exists('mb_stripos')) {
-        return mb_stripos($value, $district, 0, 'UTF-8') === 0;
+        return mb_stripos($value, $prefix, 0, 'UTF-8') === 0;
     }
 
-    return stripos($value, $district) === 0;
+    return stripos($value, $prefix) === 0;
 }
 
 add_action('init', function () {
@@ -219,6 +219,81 @@ add_action('rest_api_init', function () {
                 'strlen'
             ));
 
+            $city = $request->get_param('city');
+            if ($city === null) {
+                $cities = [];
+            } elseif (is_string($city)) {
+                $cities = [$city];
+            } elseif (is_array($city)) {
+                $cities = $city;
+            } else {
+                return new WP_Error(
+                    'invalid_group_city',
+                    __('Invalid city filter.', 'cnca'),
+                    ['status' => 400]
+                );
+            }
+
+            foreach ($cities as $city_prefix) {
+                if (!is_string($city_prefix)) {
+                    return new WP_Error(
+                        'invalid_group_city',
+                        __('Invalid city filter.', 'cnca'),
+                        ['status' => 400]
+                    );
+                }
+            }
+
+            $cities = array_values(array_filter(
+                array_map(fn($city_prefix) => trim(sanitize_text_field($city_prefix)), $cities),
+                'strlen'
+            ));
+
+            $order = $request->get_param('order');
+            if ($order === null) {
+                $order = 'asc';
+            } elseif (!is_string($order)) {
+                return new WP_Error(
+                    'invalid_group_order',
+                    __('Invalid order. Use "asc" or "desc".', 'cnca'),
+                    ['status' => 400]
+                );
+            }
+            $order = strtolower(trim(sanitize_text_field($order)));
+            if (!in_array($order, ['asc', 'desc'], true)) {
+                return new WP_Error(
+                    'invalid_group_order',
+                    __('Invalid order. Use "asc" or "desc".', 'cnca'),
+                    ['status' => 400]
+                );
+            }
+
+            $sort = $request->get_param('sort');
+            if ($sort === null) {
+                $sort = 'name';
+            } elseif (!is_string($sort)) {
+                return new WP_Error(
+                    'invalid_group_sort',
+                    __('Invalid sort key.', 'cnca'),
+                    ['status' => 400]
+                );
+            }
+            $sort = strtolower(trim(sanitize_text_field($sort)));
+            $sort_fields = [
+                'name' => 'name',
+                'city' => 'city',
+                'sub_district' => 'sub_district',
+                'subdistrict' => 'sub_district',
+            ];
+            if (!isset($sort_fields[$sort])) {
+                return new WP_Error(
+                    'invalid_group_sort',
+                    __('Invalid sort key.', 'cnca'),
+                    ['status' => 400]
+                );
+            }
+            $sort_field = $sort_fields[$sort];
+
             $groups = get_option(CNCA_GROUP_LOOKUP_CACHE, null);
             if (!is_array($groups)) {
                 return new WP_Error(
@@ -236,7 +311,7 @@ add_action('rest_api_init', function () {
                     }
 
                     foreach ($districts as $district_prefix) {
-                        if (cnca_group_lookup_matches_district($group['district'] ?? '', $district_prefix)) {
+                        if (cnca_group_lookup_matches_prefix($group['district'] ?? '', $district_prefix)) {
                             return true;
                         }
                     }
@@ -244,6 +319,34 @@ add_action('rest_api_init', function () {
                     return false;
                 });
             }
+
+            if ($cities !== []) {
+                $groups = array_filter($groups, function ($group) use ($cities) {
+                    if (!is_array($group)) {
+                        return false;
+                    }
+
+                    foreach ($cities as $city_prefix) {
+                        if (cnca_group_lookup_matches_prefix($group['city'] ?? '', $city_prefix)) {
+                            return true;
+                        }
+                    }
+
+                    return false;
+                });
+            }
+
+            usort($groups, function ($left, $right) use ($order, $sort_field) {
+                $left_value = cnca_group_lookup_searchable_value(
+                    is_array($left) ? ($left[$sort_field] ?? '') : ''
+                );
+                $right_value = cnca_group_lookup_searchable_value(
+                    is_array($right) ? ($right[$sort_field] ?? '') : ''
+                );
+                $comparison = strnatcasecmp($left_value, $right_value);
+
+                return $order === 'desc' ? -$comparison : $comparison;
+            });
 
             return rest_ensure_response(array_values($groups));
         },
