@@ -90,11 +90,26 @@ remove_action('wp_print_styles', 'print_emoji_styles');
 remove_action('admin_print_scripts', 'print_emoji_detection_script');
 remove_action('admin_print_styles', 'print_emoji_styles');
 
+// current language code (e.g. 'en' or 'es'), from polylang when active, otherwise the site locale
+function cnca_language()
+{
+    $language = function_exists('pll_current_language') ? pll_current_language() : false;
+    return $language ?: substr(get_locale(), 0, 2);
+}
+
+// logo url for the current language (logo-es.svg for spanish, logo-en.svg otherwise)
+function cnca_logo_url()
+{
+    $file = cnca_language() === 'es' ? 'logo-es.svg' : 'logo-en.svg';
+    return get_template_directory_uri() . '/' . $file;
+}
+
 // custom favicon and meta description
 add_action('wp_head', function () {
+    $logo = esc_url(cnca_logo_url());
     echo '
-    <link rel="icon" href="' . get_template_directory_uri() . '/logo.webp" type="image/webp" />
-    <link rel="shortcut icon" href="' . get_template_directory_uri() . '/logo.webp" type="image/webp" />
+    <link rel="icon" href="' . $logo . '" type="image/svg+xml" />
+    <link rel="shortcut icon" href="' . $logo . '" type="image/svg+xml" />
     <meta name="description" content="' . esc_attr__('Serving Alcoholics Anonymous through the General Service structure. Supporting GSRs, DCMs, and Area trusted servants in carrying the message.', 'cnca') . '">
     ';
 });

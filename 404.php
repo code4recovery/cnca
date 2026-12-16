@@ -1,13 +1,7 @@
 <?php
 get_header();
 
-$contact_us_url = '/contact-us';
-
-if (function_exists('pll_current_language')) {
-    if (pll_current_language() == 'es') {
-        $contact_us_url = '/es/contactanos';
-    }
-}
+$contact_us_url = cnca_language() === 'es' ? '/es/contactanos' : '/contact-us';
 ?>
 <main>
     <section>
