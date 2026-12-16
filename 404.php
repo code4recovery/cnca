@@ -10,7 +10,7 @@ $contact_us_url = cnca_language() === 'es' ? '/es/contactanos' : '/contact-us';
             <p>
                 <?php
                 // translators: %s is a URL to the contact us page
-                printf(__('No page was found at this address. Please try a search or <a href="%s">contact the Web Committee</a>.', 'cnca'), esc_url($contact_us_url));
+                printf(__('No page was found at this address. Please try a search or <a href="%s">contact the Digital Communications Committee</a>.', 'cnca'), esc_url($contact_us_url));
                 ?>
             </p>
         </article>

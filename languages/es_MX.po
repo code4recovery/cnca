@@ -41,8 +41,8 @@ msgstr "Página no encontrada"
 #. translators: %s is a URL to the contact us page
 #: 404.php:19
 #, php-format
-msgid "No page was found at this address. Please try a search or <a href=\"%s\">contact the Web Committee</a>."
-msgstr "No se ha encontrado ninguna página en esta dirección. Intenta realizar una búsqueda o <a href=\"%s\">ponte en contacto con el Comité Web</a>."
+msgid "No page was found at this address. Please try a search or <a href=\"%s\">contact the Digital Communications Committee</a>."
+msgstr "No se ha encontrado ninguna página en esta dirección. Intenta realizar una búsqueda o <a href=\"%s\">ponte en contacto con el Comité de Comunicaciones Digitales</a>."
 
 #: header.php:23
 msgid "Menu"

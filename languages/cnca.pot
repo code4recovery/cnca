@@ -41,7 +41,7 @@ msgstr ""
 #. translators: %s is a URL to the contact us page
 #: 404.php:19
 #, php-format
-msgid "No page was found at this address. Please try a search or <a href=\"%s\">contact the Web Committee</a>."
+msgid "No page was found at this address. Please try a search or <a href=\"%s\">contact the Digital Communications Committee</a>."
 msgstr ""
 
 #: header.php:23
