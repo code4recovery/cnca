@@ -97,25 +97,43 @@ function cnca_language()
     return $language ?: substr(get_locale(), 0, 2);
 }
 
-// logo url for the current language (logo-es.svg for spanish, logo-en.svg otherwise)
-function cnca_logo_url()
+// url of a localized image in img/, e.g. img/logo-es.svg for spanish, img/logo-en.svg otherwise
+function cnca_image_url($name, $extension)
 {
-    $file = cnca_language() === 'es' ? 'logo-es.svg' : 'logo-en.svg';
-    return get_template_directory_uri() . '/' . $file;
+    $suffix = cnca_language() === 'es' ? 'es' : 'en';
+    return get_template_directory_uri() . '/img/' . $name . '-' . $suffix . '.' . $extension;
 }
 
-// custom favicon and meta description
+// custom favicon, meta description, and social sharing image
 add_action('wp_head', function () {
-    $logo = esc_url(cnca_logo_url());
+    $logo = esc_url(cnca_image_url('logo', 'svg'));
+    $favicon = esc_url(cnca_image_url('favicon', 'png'));
+    $apple_touch_icon = esc_url(cnca_image_url('apple-touch-icon', 'png'));
+    $og_image = esc_url(cnca_image_url('og-image', 'png'));
     echo '
+    <link rel="icon" href="' . $favicon . '" sizes="32x32" type="image/png" />
     <link rel="icon" href="' . $logo . '" type="image/svg+xml" />
-    <link rel="shortcut icon" href="' . $logo . '" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="' . $apple_touch_icon . '" />
     <meta name="description" content="' . esc_attr__('Serving Alcoholics Anonymous through the General Service structure. Supporting GSRs, DCMs, and Area trusted servants in carrying the message.', 'cnca') . '">
+    <meta property="og:image" content="' . $og_image . '">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="1200">
+    <meta property="og:image:alt" content="' . esc_attr__('CNCA 06 California Northern Coastal Area logo', 'cnca') . '">
     ';
 });
 
 // remove the default site icon so we can use our own
 add_filter('get_site_icon_url', '__return_false');
+
+// answer requests for /favicon.ico with the theme's icon (only reached when no favicon.ico file exists in the web root)
+add_action('do_faviconico', function () {
+    status_header(200); // wordpress has already flagged this request as a 404
+    header('Content-Type: image/x-icon');
+    header('Cache-Control: public, max-age=604800');
+    readfile(get_template_directory() . '/img/favicon.ico');
+    exit;
+});
 
 // add language switcher to the primary menu with globe icon
 add_filter(

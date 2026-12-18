@@ -159,8 +159,12 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: inc/theme.php:98
+#: inc/theme.php:117
 msgid "Serving Alcoholics Anonymous through the General Service structure. Supporting GSRs, DCMs, and Area trusted servants in carrying the message."
+msgstr ""
+
+#: inc/theme.php:122
+msgid "CNCA 06 California Northern Coastal Area logo"
 msgstr ""
 
 #. translators: %s: search query.

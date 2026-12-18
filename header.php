@@ -43,7 +43,7 @@
                 </path>
             </svg>
             <a href="<?php echo esc_url(home_url('/')) ?>">
-                <img src="<?php echo esc_url(cnca_logo_url()) ?>" width="192" height="192"
+                <img src="<?php echo esc_url(cnca_image_url('logo', 'svg')) ?>" width="192" height="192"
                     alt="<?php esc_attr_e('CNCA Logo', 'cnca') ?>">
             </a>
         </header>
